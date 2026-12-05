@@ -9,10 +9,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.exceptions import InconsistentVersionWarning
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 # ---------------------------------------------------------------------------
 # Page configuration
@@ -25,23 +23,19 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Franchise metadata (all 14 teams present in dataset & ipl_model.pkl)
+# Franchise metadata (10 active IPL 2025 teams; historical renames unified)
 # ---------------------------------------------------------------------------
 TEAM_META: dict[str, dict[str, str]] = {
     "Chennai Super Kings": {"short": "CSK", "color": "#FACC15", "bg": "rgba(250, 204, 21, 0.14)"},
     "Mumbai Indians": {"short": "MI", "color": "#38BDF8", "bg": "rgba(56, 189, 248, 0.14)"},
-    "Royal Challengers Bangalore": {"short": "RCB", "color": "#F87171", "bg": "rgba(248, 113, 113, 0.14)"},
+    "Royal Challengers Bengaluru": {"short": "RCB", "color": "#F87171", "bg": "rgba(248, 113, 113, 0.14)"},
     "Kolkata Knight Riders": {"short": "KKR", "color": "#C084FC", "bg": "rgba(192, 132, 252, 0.14)"},
     "Sunrisers Hyderabad": {"short": "SRH", "color": "#FB923C", "bg": "rgba(251, 146, 60, 0.14)"},
     "Rajasthan Royals": {"short": "RR", "color": "#F472B6", "bg": "rgba(244, 114, 182, 0.14)"},
-    "Delhi Daredevils": {"short": "DD", "color": "#60A5FA", "bg": "rgba(96, 165, 250, 0.14)"},
-    "Kings XI Punjab": {"short": "KXIP", "color": "#EF4444", "bg": "rgba(239, 68, 68, 0.14)"},
-    "Deccan Chargers": {"short": "DC", "color": "#94A3B8", "bg": "rgba(148, 163, 184, 0.14)"},
-    "Gujarat Lions": {"short": "GL", "color": "#F59E0B", "bg": "rgba(245, 158, 11, 0.14)"},
-    "Rising Pune Supergiant": {"short": "RPS", "color": "#E879F9", "bg": "rgba(232, 121, 249, 0.14)"},
-    "Rising Pune Supergiants": {"short": "RPSG", "color": "#D946EF", "bg": "rgba(217, 70, 239, 0.14)"},
-    "Pune Warriors": {"short": "PWI", "color": "#2DD4BF", "bg": "rgba(45, 212, 191, 0.14)"},
-    "Kochi Tuskers Kerala": {"short": "KTK", "color": "#A78BFA", "bg": "rgba(167, 139, 250, 0.14)"},
+    "Delhi Capitals": {"short": "DC", "color": "#60A5FA", "bg": "rgba(96, 165, 250, 0.14)"},
+    "Punjab Kings": {"short": "PBKS", "color": "#EF4444", "bg": "rgba(239, 68, 68, 0.14)"},
+    "Gujarat Titans": {"short": "GT", "color": "#2DD4BF", "bg": "rgba(45, 212, 191, 0.14)"},
+    "Lucknow Super Giants": {"short": "LSG", "color": "#34D399", "bg": "rgba(52, 211, 153, 0.14)"},
 }
 
 TEAMS = list(TEAM_META.keys())
@@ -65,9 +59,9 @@ def format_team_name(team_name: str) -> str:
 # ---------------------------------------------------------------------------
 @st.cache_data(show_spinner=False)
 def load_historical_analytics() -> dict[str, Any] | None:
-    """Load and aggregate IPL 2008-2017 Powerplay, Target, & Head-to-Head stats once and cache."""
-    matches_path = "matches (1).csv"
-    deliveries_path = "deliveries (2).csv"
+    """Load and aggregate IPL 2008-2025 Powerplay, Target, & Head-to-Head stats once and cache."""
+    matches_path = "matches.csv"
+    deliveries_path = "deliveries.csv"
     if not (os.path.exists(matches_path) and os.path.exists(deliveries_path)):
         return None
 
@@ -175,19 +169,21 @@ def load_historical_analytics() -> dict[str, Any] | None:
         "avg_pressure": float(merged["pressure"].mean()),
         "avg_target": float(merged.loc[merged["inning"] == 2, "target"].mean()),
         "total_innings": int(len(merged)),
+        "total_matches": int(len(matches)),
+        "min_season": int(matches["season"].min()),
+        "max_season": int(matches["season"].max()),
     }
 
 
 def _extract_grouped_importance(
-    model: Pipeline, feature_cols: list[str], label_map: dict[str, str]
+    model: RandomForestClassifier, feature_cols: list[str], label_map: dict[str, str]
 ) -> pd.DataFrame:
-    coefs = np.abs(model.named_steps["logisticregression"].coef_[0])
-    raw_imp = pd.DataFrame({"feature": feature_cols, "weight": coefs})
+    raw_imp = pd.DataFrame({"feature": feature_cols, "weight": model.feature_importances_})
 
     bat_mask = raw_imp["feature"].str.startswith("batting_team_")
     bowl_mask = raw_imp["feature"].str.startswith("bowling_team_")
-    bat_weight = float(raw_imp.loc[bat_mask, "weight"].mean())
-    bowl_weight = float(raw_imp.loc[bowl_mask, "weight"].mean())
+    bat_weight = float(raw_imp.loc[bat_mask, "weight"].sum())
+    bowl_weight = float(raw_imp.loc[bowl_mask, "weight"].sum())
 
     core_imp = raw_imp.loc[~(bat_mask | bowl_mask)].copy()
     core_imp["label"] = core_imp["feature"].map(label_map)
@@ -210,9 +206,9 @@ def _extract_grouped_importance(
 @st.cache_resource(show_spinner=False)
 def load_matchup_models() -> dict[str, Any]:
     """
-    Train & cache both:
-      - 'chase': 2nd-innings Batting vs Bowling model including Target, Runs Left, and Required Run Rate
-      - 'first': 1st-innings Batting vs Bowling model (no target set yet)
+    Train & cache regularized Random Forest Batting-vs-Bowling models on IPL 2008-2025 data:
+      - 'chase': 2nd-innings model including Target, Runs Left, and Required Run Rate
+      - 'first': 1st-innings model (no target set yet)
     Falls back to ipl_model.pkl if CSV files are unavailable.
     """
     hist_data = load_historical_analytics()
@@ -237,7 +233,9 @@ def load_matchup_models() -> dict[str, Any]:
             ].rename(columns={"pp_runs": "current_score", "pp_wkts": "wickets_lost"}),
             dtype=np.float64,
         )
-        chase_model: Pipeline = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, C=0.5))
+        chase_model = RandomForestClassifier(
+            n_estimators=200, max_depth=6, min_samples_leaf=10, random_state=42
+        )
         chase_model.fit(X_chase, chase_df["won"].values)
         chase_cols = list(X_chase.columns)
         chase_imp = _extract_grouped_importance(
@@ -262,7 +260,9 @@ def load_matchup_models() -> dict[str, Any]:
             ),
             dtype=np.float64,
         )
-        first_model: Pipeline = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, C=0.5))
+        first_model = RandomForestClassifier(
+            n_estimators=200, max_depth=5, min_samples_leaf=12, random_state=42
+        )
         first_model.fit(X_first, first_df["won"].values)
         first_cols = list(X_first.columns)
         first_imp = _extract_grouped_importance(
@@ -694,8 +694,8 @@ with st.sidebar:
     st.divider()
     st.button("↺ Reset Matchup (CSK vs MI, Target 170)", on_click=_reset_defaults, width="stretch")
     engine_note = (
-        "Calibrated Batting vs. Bowling Matchup Models trained on 1,266 IPL innings (2008–2017)."
-        if models_bundle["uses_matchup"]
+        f"Regularized Random Forest Matchup Models trained on {hist['total_innings']} IPL innings ({hist['min_season']}–{hist['max_season']})."
+        if models_bundle["uses_matchup"] and hist is not None
         else "Fallback pre-trained Powerplay model."
     )
     st.caption(engine_note)
@@ -1024,7 +1024,7 @@ h2h_total, h2h_bat_wins, h2h_bowl_wins = get_head_to_head(hist, bat_team, bowl_t
 if h2h_total > 0:
     h2h_summary = f"IPL Head-to-Head ({h2h_total} matches): <b>{bat_short} {h2h_bat_wins}</b> – <b>{h2h_bowl_wins} {bowl_short}</b>"
 else:
-    h2h_summary = f"No prior IPL meetings between {bat_short} and {bowl_short} (2008–2017)."
+    h2h_summary = f"No prior IPL meetings between {bat_short} and {bowl_short} (2008–2025)."
 
 chase_phrase = (
     f"chasing <strong>{target_val}</strong> from {score}/{wickets}"
@@ -1172,7 +1172,7 @@ with k3:
 with k4:
     if h2h_total > 0:
         h2h_val = f"{bat_short} {h2h_bat_wins}–{h2h_bowl_wins} {bowl_short}"
-        h2h_sub = f"Across {h2h_total} IPL meetings (2008–2017)"
+        h2h_sub = f"Across {h2h_total} IPL meetings (2008–2025)"
     else:
         h2h_val = "No Prior Match"
         h2h_sub = "Different IPL eras"
@@ -1462,10 +1462,10 @@ with tab_matrix:
     st.plotly_chart(heatmap_fig, width="stretch", config={"displayModeBar": False})
 
 with tab_history:
-    st.caption(f"Side-by-side IPL track record (2008–2017) comparing {bat_team} and {bowl_team}.")
+    st.caption(f"Side-by-side IPL track record (2008–2025) comparing {bat_team} and {bowl_team}.")
     hist_figs = build_history_figures(bat_team, bat_color, bat_short, bowl_team, bowl_color, bowl_short)
     if hist_figs is None:
-        st.info("Historical dataset CSVs (`matches (1).csv`, `deliveries (2).csv`) were not found in the workspace.")
+        st.info("Historical dataset CSVs (`matches.csv`, `deliveries.csv`) were not found in the workspace.")
     else:
         comp_fig, bar_fig = hist_figs
         h_col1, h_col2 = st.columns(2, gap="medium")
