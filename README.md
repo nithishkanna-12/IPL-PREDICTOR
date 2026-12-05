@@ -1,8 +1,8 @@
-# 🏏 IPL Powerplay Match Winner Predictor
+# 🏏 IPL Match Winner & Ball-by-Ball Predictor
 
-An interactive Machine Learning web application that predicts IPL match-winning probabilities using Powerplay performance, team strengths, historical match statistics, and match situations.
+An interactive Machine Learning web application that predicts IPL match-winning probabilities at **any over and ball (0.1–20.0)** using ball-by-ball match state, target chase dynamics, team strengths, player-level analytics, and live cricket score integration.
 
-The application uses **Random Forest Classification** to analyze batting and bowling teams and estimate their winning chances after the first six overs.
+The application uses **tuned Random Forest Classification** trained on IPL 2008–2025 ball-by-ball records (`278,205` deliveries across `1,169` matches) to compare both batting and bowling teams at every stage of an innings.
 
 ## 🌐 Live Demo
 
@@ -18,16 +18,14 @@ Based on these inputs, the application generates winning probabilities, identifi
 
 ## ✨ Key Features
 
-- **Match Winner Prediction:** Predicts winning probabilities for batting and bowling teams using Random Forest Classification.
-- **Two Innings Modes:** Supports both batting-first and chasing-target scenarios.
-- **10 IPL Teams:** Compare the strengths of the active IPL franchises.
-- **Interactive Match Inputs:** Select teams, runs, wickets, and target scores.
-- **Powerplay Scenario Presets:** Explore different match situations using predefined scenarios.
-- **Win Probability Analysis:** Displays the projected winner and winning percentages.
-- **What-If Analysis:** Understand how an additional 10 runs or one more wicket can affect winning chances.
-- **Historical IPL Analytics:** Analyze historical team performance and head-to-head records.
-- **Interactive Visualizations:** Explore win probability charts, score-versus-wickets heatmaps, and feature importance charts.
-- **Model Explainability:** Understand the relative influence of different prediction features.
+- **All-Overs Match Prediction (0.1–20.0):** Predicts winning probabilities at any over and ball across Powerplay, Middle, and Death overs (no longer restricted to 6 overs).
+- **Ball-by-Ball Outcome Predictions:** Next-delivery win probability impact (Dot, Single, Four, Six, Wicket) plus full historical ball-by-ball match replay worm charts.
+- **Two Innings Modes:** Supports both chasing-target (2nd innings with Target, Runs Remaining, and Required Run Rate) and batting-first (1st innings) scenarios.
+- **10 Active IPL Franchises:** Unified franchise names (`Delhi Capitals`, `Punjab Kings`, `Royal Challengers Bengaluru`, `Gujarat Titans`, `Lucknow Super Giants`, etc.) with mandatory batting vs. bowling team comparison.
+- **Player-Level Performance Analysis:** Batting & bowling leaderboards, phase-by-phase strike rates and economies (`Powerplay 1–6`, `Middle 7–15`, `Death 16–20`), and Batter-vs-Bowler head-to-head stats.
+- **Detailed Team Statistics:** Phase run-rate comparisons, season-by-season win trends (2008–2025), and franchise summary tables.
+- **Live IPL Integration:** Fetches live cricket scoreboards from ESPNcricinfo RSS and verifies Cricsheet archive sync status.
+- **Model Evaluation & Tuning:** Temporal holdout benchmark (`2008–2022` train vs `2023–2025` test) comparing Logistic Regression, HistGradientBoosting, and Tuned Random Forest with calibration curves.
 
 ## 🧠 Machine Learning Approach
 
@@ -56,13 +54,12 @@ The models use 200 decision trees each and are cached to improve application per
 
 | Module | Description |
 |---|---|
-| Match Prediction | Displays projected winner and win probability |
-| Win Probability Chart | Compares both teams' winning chances |
-| What-If Analysis | Shows the impact of additional runs and wickets |
-| Score vs. Wickets Guide | Displays a win probability heatmap |
-| Head-to-Head Analytics | Compares historical team performance |
-| Historical Trends | Analyzes winning rates across Powerplay score ranges |
-| Model Insights | Displays feature importance |
+| Match Winner & Next-Ball Impact | Live prediction at any over/ball with dot/1/4/6/wicket impact |
+| Ball-by-Ball Predictor | Replay any 2008–2025 IPL match with a live win-probability worm chart |
+| Player Performance | Batting/bowling leaderboards, phase breakdowns, and Batter vs. Bowler duels |
+| Detailed Team Stats | Phase run rates, season-by-season win trends, and franchise table |
+| Live IPL Integration | ESPNcricinfo live scores RSS feed and Cricsheet sync check |
+| Model Evaluation & Tuning | Accuracy, ROC-AUC, Log-Loss, Brier Score, and calibration curves |
 
 ## 🛠️ Technologies Used
 
@@ -152,13 +149,13 @@ The application is deployed using **Streamlit Community Cloud** and connected to
 - Build interactive dashboards using Python and Streamlit.
 - Develop practical skills in data analysis, machine learning, and application deployment.
 
-## 🔮 Future Enhancements
+## 🔮 Recently Implemented Enhancements
 
-- Add player-level performance analysis.
-- Include live IPL match data integration.
-- Improve prediction performance through model evaluation and tuning.
-- Add more detailed team and player statistics.
-- Introduce ball-by-ball match outcome predictions.
+- ✅ Player-level performance analysis (batting, bowling, phase splits, batter vs. bowler).
+- ✅ Live IPL match data integration (ESPNcricinfo RSS live feed & Cricsheet sync).
+- ✅ Model evaluation and tuning (temporal 2023–2025 holdout benchmark & calibration).
+- ✅ Detailed team phase and seasonal statistics.
+- ✅ Ball-by-ball match outcome predictions & interactive over/ball selector (0.1–20.0).
 
 ## ⚠️ Disclaimer
 

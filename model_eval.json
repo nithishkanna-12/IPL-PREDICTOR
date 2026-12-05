@@ -1,0 +1,134 @@
+{
+  "train_seasons": "2008-2022",
+  "test_seasons": "2023-2025",
+  "chase_train_balls": 54441,
+  "chase_test_balls": 24986,
+  "first_train_balls": 58269,
+  "first_test_balls": 26821,
+  "chase_eval": [
+    {
+      "model": "Logistic Regression (C=0.2)",
+      "accuracy": 0.7698,
+      "roc_auc": 0.8564,
+      "log_loss": 0.5059,
+      "brier": 0.1615
+    },
+    {
+      "model": "HistGradientBoosting (depth=4)",
+      "accuracy": 0.7868,
+      "roc_auc": 0.8688,
+      "log_loss": 0.464,
+      "brier": 0.1492
+    },
+    {
+      "model": "Tuned Random Forest (depth=10, leaf=30)",
+      "accuracy": 0.7995,
+      "roc_auc": 0.8771,
+      "log_loss": 0.4438,
+      "brier": 0.1435
+    }
+  ],
+  "first_eval": [
+    {
+      "model": "Logistic Regression (C=0.05)",
+      "accuracy": 0.6294,
+      "roc_auc": 0.6576,
+      "log_loss": 0.7568,
+      "brier": 0.25
+    },
+    {
+      "model": "HistGradientBoosting (depth=4)",
+      "accuracy": 0.637,
+      "roc_auc": 0.6755,
+      "log_loss": 0.6802,
+      "brier": 0.2336
+    },
+    {
+      "model": "Tuned Random Forest (depth=8, leaf=50)",
+      "accuracy": 0.6381,
+      "roc_auc": 0.7058,
+      "log_loss": 0.6312,
+      "brier": 0.2197
+    }
+  ],
+  "calibration": {
+    "Logistic Regression (C=0.2)": {
+      "mean_pred": [
+        0.0307,
+        0.1465,
+        0.2465,
+        0.3494,
+        0.4485,
+        0.5484,
+        0.6492,
+        0.7522,
+        0.8562,
+        0.9602
+      ],
+      "frac_pos": [
+        0.1096,
+        0.338,
+        0.3557,
+        0.412,
+        0.4978,
+        0.5471,
+        0.5998,
+        0.7074,
+        0.7906,
+        0.9337
+      ]
+    },
+    "HistGradientBoosting (depth=4)": {
+      "mean_pred": [
+        0.0393,
+        0.1466,
+        0.2499,
+        0.3488,
+        0.4481,
+        0.5491,
+        0.6506,
+        0.7504,
+        0.8503,
+        0.9567
+      ],
+      "frac_pos": [
+        0.0873,
+        0.2476,
+        0.3345,
+        0.4007,
+        0.4988,
+        0.6114,
+        0.6898,
+        0.7779,
+        0.8441,
+        0.9536
+      ]
+    },
+    "Tuned Random Forest (depth=10, leaf=30)": {
+      "mean_pred": [
+        0.0432,
+        0.1443,
+        0.2507,
+        0.3503,
+        0.4501,
+        0.5509,
+        0.6494,
+        0.7436,
+        0.857,
+        0.9521
+      ],
+      "frac_pos": [
+        0.0692,
+        0.1649,
+        0.2824,
+        0.3677,
+        0.4668,
+        0.6551,
+        0.7575,
+        0.81,
+        0.8925,
+        0.9588
+      ]
+    }
+  }
+}
