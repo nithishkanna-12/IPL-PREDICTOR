@@ -1,77 +1,134 @@
 # 🏏 IPL Match Winner & Ball-by-Ball Predictor
 
-An interactive Machine Learning web application that predicts IPL match-winning probabilities at **any over and ball (0.1–20.0)** using ball-by-ball match state, target chase dynamics, team strengths, player-level analytics, and live cricket score integration.
+An interactive Machine Learning web application that predicts IPL match-winning probabilities at any stage of a cricket match using historical IPL data, ball-by-ball statistics, and Random Forest Classification.
 
-The application uses **tuned Random Forest Classification** trained on IPL 2008–2025 ball-by-ball records (`278,205` deliveries across `1,169` matches) to compare both batting and bowling teams at every stage of an innings.
+Built using Python, Streamlit, Pandas, NumPy, Plotly, and Scikit-learn.
 
-## 🌐 Live Demo
+## 🌐 Live Application
 
-**[Click here to explore the IPL Powerplay Predictor](https://ipl-powerplay-predictor.streamlit.app/)**
+**[🚀 Launch IPL Match Winner Predictor](https://ipl-powerplay-predictor.streamlit.app/)**
 
 ## 📌 Project Overview
 
-The IPL Powerplay Match Winner Predictor is a machine learning-based application designed to analyze cricket match situations and estimate the probability of winning for both teams.
+The IPL Match Winner & Ball-by-Ball Predictor is a machine learning-based cricket analytics application designed to estimate the winning probabilities of two competing IPL teams.
 
-Users can select batting and bowling teams, enter the score and wickets after six overs, and provide the target score when chasing.
+Unlike traditional Powerplay prediction systems, this application allows users to predict match outcomes at **any stage of the 20-over innings (0.1 to 20.0 overs)**.
 
-Based on these inputs, the application generates winning probabilities, identifies the projected winner, and provides interactive visualizations and historical insights.
+Users can select batting and bowling teams, choose the innings situation, enter the current score, wickets lost, completed overs, and target score.
+
+The application processes these inputs through trained Random Forest models and displays predicted winning probabilities, projected winners, match insights, and interactive visualizations.
 
 ## ✨ Key Features
 
-- **All-Overs Match Prediction (0.1–20.0):** Predicts winning probabilities at any over and ball across Powerplay, Middle, and Death overs (no longer restricted to 6 overs).
-- **Ball-by-Ball Outcome Predictions:** Next-delivery win probability impact (Dot, Single, Four, Six, Wicket) plus full historical ball-by-ball match replay worm charts.
-- **Two Innings Modes:** Supports both chasing-target (2nd innings with Target, Runs Remaining, and Required Run Rate) and batting-first (1st innings) scenarios.
-- **10 Active IPL Franchises:** Unified franchise names (`Delhi Capitals`, `Punjab Kings`, `Royal Challengers Bengaluru`, `Gujarat Titans`, `Lucknow Super Giants`, etc.) with mandatory batting vs. bowling team comparison.
-- **Player-Level Performance Analysis:** Batting & bowling leaderboards, phase-by-phase strike rates and economies (`Powerplay 1–6`, `Middle 7–15`, `Death 16–20`), and Batter-vs-Bowler head-to-head stats.
-- **Detailed Team Statistics:** Phase run-rate comparisons, season-by-season win trends (2008–2025), and franchise summary tables.
-- **Live IPL Integration:** Fetches live cricket scoreboards from ESPNcricinfo RSS and verifies Cricsheet archive sync status.
-- **Model Evaluation & Tuning:** Temporal holdout benchmark (`2008–2022` train vs `2023–2025` test) comparing Logistic Regression, HistGradientBoosting, and Tuned Random Forest with calibration curves.
+### 1. Match Winner Prediction
+- Predict winning probabilities for both teams.
+- Supports first-innings and second-innings scenarios.
+- Predicts match outcomes at any over and ball.
+- Displays the projected winner and winning percentage.
+- Calculates current run rate and required run rate.
+
+### 2. Flexible Overs Selection
+- Removed the restriction to the first six Powerplay overs.
+- Supports match situations from 0.1 to 20.0 overs.
+- Allows users to select completed overs and balls in the current over.
+- Supports Powerplay, Middle Overs, and Death Overs scenarios.
+
+### 3. Ball-by-Ball Prediction
+- Simulates the impact of the next delivery.
+- Compares possible outcomes such as dot ball, single, four, six, and wicket.
+- Displays how each outcome affects the batting team's winning probability.
+- Includes historical IPL ball-by-ball match replay.
+- Provides an interactive win probability timeline.
+
+### 4. Player Performance Analytics
+- Top run scorers.
+- Top wicket takers.
+- Batting average and strike rate.
+- Bowling economy and bowling average.
+- Boundary percentage and dot-ball percentage.
+- Player performance by match phase.
+- Batter-versus-bowler head-to-head analysis.
+
+### 5. Detailed Team Statistics
+- Historical batting and bowling performance.
+- Powerplay, Middle Overs, and Death Overs analysis.
+- Team batting run rate and bowling economy.
+- Season-by-season winning percentage.
+- Historical head-to-head comparison.
+- Performance summary of active IPL franchises.
+
+### 6. Live IPL Match Integration
+- Fetches cricket match updates through ESPNcricinfo RSS.
+- Identifies IPL-related match updates.
+- Attempts to extract match details from live score headlines.
+- Allows compatible parsed match situations to be loaded into the predictor.
+- Checks the availability of the official Cricsheet IPL historical archive.
+
+*Live feed availability and score parsing depend on the external RSS source.*
+
+### 7. Machine Learning Model Evaluation
+- Random Forest model benchmarking.
+- Separate first-innings and second-innings models.
+- Accuracy comparison.
+- ROC-AUC evaluation.
+- Log-loss and Brier score analysis.
+- Probability calibration curves.
+- Feature importance visualization.
+- Evaluation using a temporal train/test split.
 
 ## 🧠 Machine Learning Approach
 
-This project uses the **Random Forest Classifier** from Scikit-learn.
+This project uses **Random Forest Classification** from Scikit-learn.
 
-Two separate models are trained:
+Two separate prediction models are trained:
 
-1. **Chase Model:** Predicts winning probabilities when a team is chasing a target. It considers the target score, runs remaining, required run rate, Powerplay performance, and team strengths.
-2. **First Innings Model:** Predicts winning probabilities when a team is batting first, using Powerplay performance and batting and bowling team strengths.
+**1. Second-Innings Chase Model**
 
-### Important Prediction Features
+Predicts the winning probability when a team is chasing a target.
 
-- Powerplay runs
+Important features include:
+- Current score
 - Wickets lost
-- Run rate
-- Batting pressure (runs per wicket)
-- Target score (chasing scenario)
+- Balls bowled
+- Balls remaining
+- Current run rate
+- Target score
 - Runs remaining
 - Required run rate
-- Batting team
-- Bowling team
+- Run rate difference
+- Wickets remaining
+- Batting and bowling teams
 
-The models use 200 decision trees each and are cached to improve application performance.
+**2. First-Innings Model**
 
-## 📊 Dashboard Modules
+Predicts the winning probability when a team is batting first.
 
-| Module | Description |
+Important features include:
+- Current score
+- Wickets lost
+- Balls bowled
+- Balls remaining
+- Current run rate
+- Projected final score
+- Wickets remaining
+- Batting and bowling teams
+
+The models are trained using historical IPL ball-by-ball deliveries and cached using Streamlit to improve application performance.
+
+## 📊 Technologies Used
+
+| Technology | Application |
 |---|---|
-| Match Winner & Next-Ball Impact | Live prediction at any over/ball with dot/1/4/6/wicket impact |
-| Ball-by-Ball Predictor | Replay any 2008–2025 IPL match with a live win-probability worm chart |
-| Player Performance | Batting/bowling leaderboards, phase breakdowns, and Batter vs. Bowler duels |
-| Detailed Team Stats | Phase run rates, season-by-season win trends, and franchise table |
-| Live IPL Integration | ESPNcricinfo live scores RSS feed and Cricsheet sync check |
-| Model Evaluation & Tuning | Accuracy, ROC-AUC, Log-Loss, Brier Score, and calibration curves |
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Programming language |
-| Streamlit | Web application framework |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical computations |
-| Scikit-learn | Machine learning and Random Forest |
-| Plotly | Interactive data visualizations |
-| Pickle | Loading the pre-trained model |
+| Python | Core programming language |
+| Streamlit | Interactive web application |
+| Pandas | Data cleaning and manipulation |
+| NumPy | Numerical operations |
+| Plotly | Interactive visualizations |
+| Scikit-learn | Random Forest machine learning |
+| JSON | Model evaluation report handling |
+| XML | Cricket RSS feed parsing |
+| Git & GitHub | Version control and source code management |
+| Streamlit Community Cloud | Application deployment |
 
 ## 📁 Project Structure
 
@@ -80,95 +137,159 @@ IPL-PREDICTOR/
 │
 ├── app.py
 ├── requirements.txt
+├── README.md
+│
 ├── matches.csv
 ├── deliveries.csv
+│
+├── model_eval.json
 ├── ipl_model.pkl
+│
 ├── IPL.ipynb
 │
 └── .streamlit/
 ```
 
+**File descriptions:**
+
+- `app.py` – Main Streamlit application and prediction logic.
+- `requirements.txt` – Required Python dependencies.
+- `matches.csv` – Historical IPL match information.
+- `deliveries.csv` – Historical ball-by-ball IPL data.
+- `model_eval.json` – Precomputed model evaluation report used by the dashboard.
+- `ipl_model.pkl` – Model artifact retained in the project.
+- `IPL.ipynb` – Jupyter Notebook for analysis and experimentation.
+- `.streamlit/` – Streamlit configuration files, if used.
+
+## 📂 Dataset Information
+
+The application uses two historical IPL datasets:
+
+**1. matches.csv**
+
+Contains match-level information such as:
+- Match ID
+- Season
+- Match date
+- Participating teams
+- Winning team
+- Venue and city
+- Player of the match
+
+**2. deliveries.csv**
+
+Contains ball-by-ball information such as:
+- Match ID
+- Innings
+- Batting team
+- Bowling team
+- Over and ball
+- Batter and bowler
+- Runs scored
+- Wickets and dismissal information
+
+The application uses these datasets to calculate player statistics, team performance, historical match results, and train the prediction models.
+
 ## ⚙️ Installation and Setup
 
-Follow these steps to run the project locally.
+Follow these steps to run the project on your local machine.
 
-### 1. Clone the Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/nithishkanna-12/IPL-PREDICTOR.git
 ```
 
-### 2. Navigate to the Project Folder
+### Step 2: Navigate to the Project Directory
 
 ```bash
 cd IPL-PREDICTOR
 ```
 
-### 3. Install Required Dependencies
+### Step 3: Create a Virtual Environment (Recommended)
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### Step 4: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the Streamlit Application
+### Step 5: Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-### 5. Open the Application
+### Step 6: Open the Application
 
-Streamlit will provide a local URL, usually:
+Open the following URL in your browser:
 
 ```text
 http://localhost:8501
 ```
 
-Open this URL in your browser to access the application.
-
-## 📂 Dataset
-
-The project uses two IPL historical datasets:
-
-- **matches.csv:** Contains historical match information, including seasons, teams, and match winners.
-- **deliveries.csv:** Contains ball-by-ball match information, including innings, batting teams, bowling teams, overs, runs, and wickets.
-
-The application uses these datasets to calculate historical Powerplay statistics, team performance, head-to-head records, and train the prediction models.
+Make sure `matches.csv` and `deliveries.csv` are available in the project root directory.
 
 ## ☁️ Deployment
 
-The application is deployed using **Streamlit Community Cloud** and connected to GitHub for source code management.
+The application is deployed using **Streamlit Community Cloud**.
 
-**Live Application:** https://ipl-powerplay-predictor.streamlit.app/
+Deployment workflow:
+
+1. Source code is maintained in GitHub.
+2. Streamlit Community Cloud connects to the GitHub repository.
+3. Dependencies are installed using `requirements.txt`.
+4. The application runs using `app.py`.
+5. New commits pushed to the connected branch trigger automatic redeployment.
+
+**Live URL:** https://ipl-powerplay-predictor.streamlit.app/
 
 ## 🎯 Project Objectives
 
-- Apply machine learning to a real-world sports analytics problem.
-- Understand how Powerplay performance affects match outcomes.
-- Explore historical IPL statistics and team performance.
-- Build interactive dashboards using Python and Streamlit.
-- Develop practical skills in data analysis, machine learning, and application deployment.
+- Apply machine learning to real-world cricket analytics.
+- Predict IPL match outcomes using historical match data.
+- Understand the impact of runs, wickets, overs, and match situations.
+- Perform player-level and team-level statistical analysis.
+- Develop interactive dashboards using Streamlit.
+- Evaluate machine learning models using classification metrics.
+- Deploy a complete Python machine learning application online.
 
-## 🔮 Recently Implemented Enhancements
+## 🔮 Future Enhancements
 
-- ✅ Player-level performance analysis (batting, bowling, phase splits, batter vs. bowler).
-- ✅ Live IPL match data integration (ESPNcricinfo RSS live feed & Cricsheet sync).
-- ✅ Model evaluation and tuning (temporal 2023–2025 holdout benchmark & calibration).
-- ✅ Detailed team phase and seasonal statistics.
-- ✅ Ball-by-ball match outcome predictions & interactive over/ball selector (0.1–20.0).
+- Integrate more reliable structured live cricket score APIs.
+- Add player-specific features to the match prediction models.
+- Explore advanced algorithms such as XGBoost and LightGBM.
+- Improve model calibration and prediction reliability.
+- Include venue and pitch condition analysis.
+- Add interactive player comparison dashboards.
+- Explore more detailed ball-by-ball outcome models.
 
 ## ⚠️ Disclaimer
 
-This application provides machine learning-based estimates using historical data and selected match conditions. Predictions are probabilistic estimates and do not guarantee actual match results.
+This application generates estimated winning probabilities based on historical IPL data and selected match conditions.
+
+Predictions are machine learning estimates and do not guarantee actual match results. Live cricket information depends on the availability and accuracy of external data sources.
 
 ## 👨‍💻 Developed By
 
 **Nithish Kanna**
 
-GitHub: [nithishkanna-12](https://github.com/nithishkanna-12)
+GitHub: https://github.com/nithishkanna-12
 
-Project: [IPL Predictor Repository](https://github.com/nithishkanna-12/IPL-PREDICTOR)
+Project Repository: https://github.com/nithishkanna-12/IPL-PREDICTOR
+
+Live Application: https://ipl-powerplay-predictor.streamlit.app/
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+⭐ If you find this project interesting, please consider giving the repository a star!
